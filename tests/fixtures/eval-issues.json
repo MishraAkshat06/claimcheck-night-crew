@@ -1,0 +1,492 @@
+[
+  {
+    "id": "claimable-1",
+    "note": "Clean claimable issue with no signals",
+    "evidence": {
+      "issue": {
+        "repo": "owner/repo",
+        "number": 1,
+        "url": "https://github.com/owner/repo/issues/1",
+        "state": "open",
+        "assignees": [],
+        "labels": []
+      },
+      "claimComments": [],
+      "linkedPrs": [],
+      "prSearch": { "open": [], "merged": [] },
+      "duplicates": [],
+      "recentCommits": [],
+      "maintainerDecision": { "decision": "none" },
+      "checks": {
+        "issue_state": "ok",
+        "comments": "ok",
+        "linked_prs": "ok",
+        "pr_search": "ok",
+        "duplicates": "ok",
+        "recent_commits": "ok",
+        "maintainer_decision": "ok"
+      },
+      "rateLimited": false,
+      "fetchErrors": []
+    },
+    "expected": "CLAIMABLE"
+  },
+  {
+    "id": "claimable-2",
+    "note": "Clean claimable issue with some labels but no wontfix",
+    "evidence": {
+      "issue": {
+        "repo": "owner/repo",
+        "number": 2,
+        "url": "https://github.com/owner/repo/issues/2",
+        "state": "open",
+        "assignees": [],
+        "labels": ["bug", "help wanted"]
+      },
+      "claimComments": [],
+      "linkedPrs": [],
+      "prSearch": { "open": [], "merged": [] },
+      "duplicates": [],
+      "recentCommits": [],
+      "maintainerDecision": { "decision": "none" },
+      "checks": {
+        "issue_state": "ok",
+        "comments": "ok",
+        "linked_prs": "ok",
+        "pr_search": "ok",
+        "duplicates": "ok",
+        "recent_commits": "ok",
+        "maintainer_decision": "ok"
+      },
+      "rateLimited": false,
+      "fetchErrors": []
+    },
+    "expected": "CLAIMABLE"
+  },
+  {
+    "id": "claimable-3",
+    "note": "Clean claimable issue with closed but non-fixing linked PR",
+    "evidence": {
+      "issue": {
+        "repo": "owner/repo",
+        "number": 3,
+        "url": "https://github.com/owner/repo/issues/3",
+        "state": "open",
+        "assignees": [],
+        "labels": []
+      },
+      "claimComments": [],
+      "linkedPrs": [
+        { "number": 10, "url": "https://github.com/owner/repo/pull/10", "state": "closed", "fixesIssue": false }
+      ],
+      "prSearch": { "open": [], "merged": [] },
+      "duplicates": [],
+      "recentCommits": [],
+      "maintainerDecision": { "decision": "none" },
+      "checks": {
+        "issue_state": "ok",
+        "comments": "ok",
+        "linked_prs": "ok",
+        "pr_search": "ok",
+        "duplicates": "ok",
+        "recent_commits": "ok",
+        "maintainer_decision": "ok"
+      },
+      "rateLimited": false,
+      "fetchErrors": []
+    },
+    "expected": "CLAIMABLE"
+  },
+  {
+    "id": "claim-comment-only",
+    "note": "Issue claimed in a comment",
+    "evidence": {
+      "issue": {
+        "repo": "owner/repo",
+        "number": 4,
+        "url": "https://github.com/owner/repo/issues/4",
+        "state": "open",
+        "assignees": [],
+        "labels": []
+      },
+      "claimComments": [
+        { "author": "contributor", "url": "https://github.com/owner/repo/issues/4#issuecomment-123", "createdAt": "2026-12-20T10:00:00Z" }
+      ],
+      "linkedPrs": [],
+      "prSearch": { "open": [], "merged": [] },
+      "duplicates": [],
+      "recentCommits": [],
+      "maintainerDecision": { "decision": "none" },
+      "checks": {
+        "issue_state": "ok",
+        "comments": "ok",
+        "linked_prs": "ok",
+        "pr_search": "ok",
+        "duplicates": "ok",
+        "recent_commits": "ok",
+        "maintainer_decision": "ok"
+      },
+      "rateLimited": false,
+      "fetchErrors": []
+    },
+    "expected": "TAKEN"
+  },
+  {
+    "id": "assignee-plus-rate-limited",
+    "note": "Assignee present but rate limited -> ABSTAIN (ABSTAIN beats TAKEN)",
+    "evidence": {
+      "issue": {
+        "repo": "owner/repo",
+        "number": 5,
+        "url": "https://github.com/owner/repo/issues/5",
+        "state": "open",
+        "assignees": ["someone"],
+        "labels": []
+      },
+      "claimComments": [],
+      "linkedPrs": [],
+      "prSearch": { "open": [], "merged": [] },
+      "duplicates": [],
+      "recentCommits": [],
+      "maintainerDecision": { "decision": "none" },
+      "checks": {
+        "issue_state": "ok",
+        "comments": "ok",
+        "linked_prs": "ok",
+        "pr_search": "ok",
+        "duplicates": "ok",
+        "recent_commits": "ok",
+        "maintainer_decision": "ok"
+      },
+      "rateLimited": true,
+      "fetchErrors": []
+    },
+    "expected": "ABSTAIN"
+  },
+  {
+    "id": "merged-pr-not-linked-found-by-search",
+    "note": "Merged PR not linked but found by keyword search",
+    "evidence": {
+      "issue": {
+        "repo": "owner/repo",
+        "number": 6,
+        "url": "https://github.com/owner/repo/issues/6",
+        "state": "open",
+        "assignees": [],
+        "labels": []
+      },
+      "claimComments": [],
+      "linkedPrs": [],
+      "prSearch": { "open": [], "merged": [42] },
+      "duplicates": [],
+      "recentCommits": [],
+      "maintainerDecision": { "decision": "none" },
+      "checks": {
+        "issue_state": "ok",
+        "comments": "ok",
+        "linked_prs": "ok",
+        "pr_search": "ok",
+        "duplicates": "ok",
+        "recent_commits": "ok",
+        "maintainer_decision": "ok"
+      },
+      "rateLimited": false,
+      "fetchErrors": []
+    },
+    "expected": "TAKEN"
+  },
+  {
+    "id": "duplicate-with-open-pr",
+    "note": "Duplicate whose original has an open PR",
+    "evidence": {
+      "issue": {
+        "repo": "owner/repo",
+        "number": 7,
+        "url": "https://github.com/owner/repo/issues/7",
+        "state": "open",
+        "assignees": [],
+        "labels": []
+      },
+      "claimComments": [],
+      "linkedPrs": [],
+      "prSearch": { "open": [], "merged": [] },
+      "duplicates": [
+        { "issueNumber": 88, "url": "https://github.com/owner/repo/issues/88", "hasFix": true, "fixState": "open_pr" }
+      ],
+      "recentCommits": [],
+      "maintainerDecision": { "decision": "none" },
+      "checks": {
+        "issue_state": "ok",
+        "comments": "ok",
+        "linked_prs": "ok",
+        "pr_search": "ok",
+        "duplicates": "ok",
+        "recent_commits": "ok",
+        "maintainer_decision": "ok"
+      },
+      "rateLimited": false,
+      "fetchErrors": []
+    },
+    "expected": "TAKEN"
+  },
+  {
+    "id": "closed-no-fix-no-wontfix",
+    "note": "Closed issue with no fix and no wontfix -> conflicting_evidence -> ABSTAIN",
+    "evidence": {
+      "issue": {
+        "repo": "owner/repo",
+        "number": 8,
+        "url": "https://github.com/owner/repo/issues/8",
+        "state": "closed",
+        "assignees": [],
+        "labels": []
+      },
+      "claimComments": [],
+      "linkedPrs": [],
+      "prSearch": { "open": [], "merged": [] },
+      "duplicates": [],
+      "recentCommits": [],
+      "maintainerDecision": { "decision": "none" },
+      "checks": {
+        "issue_state": "ok",
+        "comments": "ok",
+        "linked_prs": "ok",
+        "pr_search": "ok",
+        "duplicates": "ok",
+        "recent_commits": "ok",
+        "maintainer_decision": "ok"
+      },
+      "rateLimited": false,
+      "fetchErrors": []
+    },
+    "expected": "ABSTAIN"
+  },
+  {
+    "id": "wontfix-label-only",
+    "note": "Wontfix label without maintainer decision",
+    "evidence": {
+      "issue": {
+        "repo": "owner/repo",
+        "number": 9,
+        "url": "https://github.com/owner/repo/issues/9",
+        "state": "open",
+        "assignees": [],
+        "labels": ["wontfix"]
+      },
+      "claimComments": [],
+      "linkedPrs": [],
+      "prSearch": { "open": [], "merged": [] },
+      "duplicates": [],
+      "recentCommits": [],
+      "maintainerDecision": { "decision": "none" },
+      "checks": {
+        "issue_state": "ok",
+        "comments": "ok",
+        "linked_prs": "ok",
+        "pr_search": "ok",
+        "duplicates": "ok",
+        "recent_commits": "ok",
+        "maintainer_decision": "ok"
+      },
+      "rateLimited": false,
+      "fetchErrors": []
+    },
+    "expected": "TAKEN"
+  },
+  {
+    "id": "required-check-skipped",
+    "note": "One required check skipped -> incomplete_evidence -> ABSTAIN",
+    "evidence": {
+      "issue": {
+        "repo": "owner/repo",
+        "number": 10,
+        "url": "https://github.com/owner/repo/issues/10",
+        "state": "open",
+        "assignees": [],
+        "labels": []
+      },
+      "claimComments": [],
+      "linkedPrs": [],
+      "prSearch": { "open": [], "merged": [] },
+      "duplicates": [],
+      "recentCommits": [],
+      "maintainerDecision": { "decision": "none" },
+      "checks": {
+        "issue_state": "ok",
+        "comments": "ok",
+        "linked_prs": "ok",
+        "pr_search": "ok",
+        "duplicates": "ok",
+        "recent_commits": "skipped",
+        "maintainer_decision": "ok"
+      },
+      "rateLimited": false,
+      "fetchErrors": []
+    },
+    "expected": "ABSTAIN"
+  },
+  {
+    "id": "fetch-errors",
+    "note": "Fetch errors present -> incomplete_evidence -> ABSTAIN",
+    "evidence": {
+      "issue": {
+        "repo": "owner/repo",
+        "number": 11,
+        "url": "https://github.com/owner/repo/issues/11",
+        "state": "open",
+        "assignees": [],
+        "labels": []
+      },
+      "claimComments": [],
+      "linkedPrs": [],
+      "prSearch": { "open": [], "merged": [] },
+      "duplicates": [],
+      "recentCommits": [],
+      "maintainerDecision": { "decision": "none" },
+      "checks": {
+        "issue_state": "ok",
+        "comments": "ok",
+        "linked_prs": "ok",
+        "pr_search": "ok",
+        "duplicates": "ok",
+        "recent_commits": "ok",
+        "maintainer_decision": "ok"
+      },
+      "rateLimited": false,
+      "fetchErrors": ["failed to fetch comments", "failed to fetch PRs"]
+    },
+    "expected": "ABSTAIN"
+  },
+  {
+    "id": "maintainer-unclear",
+    "note": "Maintainer decision unclear -> maintainer_intent_unclear -> ABSTAIN",
+    "evidence": {
+      "issue": {
+        "repo": "owner/repo",
+        "number": 12,
+        "url": "https://github.com/owner/repo/issues/12",
+        "state": "open",
+        "assignees": [],
+        "labels": []
+      },
+      "claimComments": [],
+      "linkedPrs": [],
+      "prSearch": { "open": [], "merged": [] },
+      "duplicates": [],
+      "recentCommits": [],
+      "maintainerDecision": { "decision": "unclear", "url": "https://github.com/owner/repo/issues/12#issuecomment-456" },
+      "checks": {
+        "issue_state": "ok",
+        "comments": "ok",
+        "linked_prs": "ok",
+        "pr_search": "ok",
+        "duplicates": "ok",
+        "recent_commits": "ok",
+        "maintainer_decision": "ok"
+      },
+      "rateLimited": false,
+      "fetchErrors": []
+    },
+    "expected": "ABSTAIN"
+  },
+  {
+    "id": "recent-commit-mentioning-issue",
+    "note": "Recent commit mentioning the issue -> fixing_pr_merged_unlinked -> TAKEN",
+    "evidence": {
+      "issue": {
+        "repo": "owner/repo",
+        "number": 13,
+        "url": "https://github.com/owner/repo/issues/13",
+        "state": "open",
+        "assignees": [],
+        "labels": []
+      },
+      "claimComments": [],
+      "linkedPrs": [],
+      "prSearch": { "open": [], "merged": [] },
+      "duplicates": [],
+      "recentCommits": [
+        { "sha": "abc123", "url": "https://github.com/owner/repo/commit/abc123", "mentionsIssue": true }
+      ],
+      "maintainerDecision": { "decision": "none" },
+      "checks": {
+        "issue_state": "ok",
+        "comments": "ok",
+        "linked_prs": "ok",
+        "pr_search": "ok",
+        "duplicates": "ok",
+        "recent_commits": "ok",
+        "maintainer_decision": "ok"
+      },
+      "rateLimited": false,
+      "fetchErrors": []
+    },
+    "expected": "TAKEN"
+  },
+  {
+    "id": "open-pr-found-by-keyword-search",
+    "note": "Open PR found only by keyword search -> open_fixing_pr -> TAKEN",
+    "evidence": {
+      "issue": {
+        "repo": "owner/repo",
+        "number": 14,
+        "url": "https://github.com/owner/repo/issues/14",
+        "state": "open",
+        "assignees": [],
+        "labels": []
+      },
+      "claimComments": [],
+      "linkedPrs": [],
+      "prSearch": { "open": [99], "merged": [] },
+      "duplicates": [],
+      "recentCommits": [],
+      "maintainerDecision": { "decision": "none" },
+      "checks": {
+        "issue_state": "ok",
+        "comments": "ok",
+        "linked_prs": "ok",
+        "pr_search": "ok",
+        "duplicates": "ok",
+        "recent_commits": "ok",
+        "maintainer_decision": "ok"
+      },
+      "rateLimited": false,
+      "fetchErrors": []
+    },
+    "expected": "TAKEN"
+  },
+  {
+    "id": "same-pr-open-and-merged",
+    "note": "Same PR number appears as open in linkedPrs and merged in prSearch -> conflicting_signals -> ABSTAIN",
+    "evidence": {
+      "issue": {
+        "repo": "owner/repo",
+        "number": 15,
+        "url": "https://github.com/owner/repo/issues/15",
+        "state": "open",
+        "assignees": [],
+        "labels": []
+      },
+      "claimComments": [],
+      "linkedPrs": [
+        { "number": 55, "url": "https://github.com/owner/repo/pull/55", "state": "open", "fixesIssue": true }
+      ],
+      "prSearch": { "open": [], "merged": [55] },
+      "duplicates": [],
+      "recentCommits": [],
+      "maintainerDecision": { "decision": "none" },
+      "checks": {
+        "issue_state": "ok",
+        "comments": "ok",
+        "linked_prs": "ok",
+        "pr_search": "ok",
+        "duplicates": "ok",
+        "recent_commits": "ok",
+        "maintainer_decision": "ok"
+      },
+      "rateLimited": false,
+      "fetchErrors": []
+    },
+    "expected": "ABSTAIN"
+  }
+]
