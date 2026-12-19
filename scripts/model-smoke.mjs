@@ -10,6 +10,26 @@
 const host = process.env.OLLAMA_HOST ?? "http://localhost:11434";
 const model = process.argv[2] ?? process.env.OMEGA_OLLAMA_MODEL ?? "qwen2.5:3b";
 
+// Neutralize externally-supplied values before they reach the log (Sonar
+// rule jssecurity:S5145, "Log Injection"). Converts the value to a string,
+// replaces CR, LF and every other control character (U+0000-U+001F, U+007F)
+// with a space so attacker-controlled input cannot forge log lines, and caps
+// very long values.
+const MAX_LOG_LEN = 500;
+function sanitizeForLog(value) {
+  let str;
+  try {
+    str = String(value);
+  } catch {
+    return "[unstringifiable]";
+  }
+  str = str.replace(/[\u0000-\u001f\u007f]/g, " ");
+  if (str.length > MAX_LOG_LEN) {
+    str = `${str.slice(0, MAX_LOG_LEN - 3)}...`;
+  }
+  return str;
+}
+
 async function getJson(path) {
   const res = await fetch(`${host}${path}`, { signal: AbortSignal.timeout(5000) });
   if (!res.ok) throw new Error(`${path} returned HTTP ${res.status}`);
@@ -19,15 +39,15 @@ async function getJson(path) {
 try {
   const tags = await getJson("/api/tags");
   const names = (tags.models ?? []).map((m) => m.name);
-  console.log(`Ollama is up at ${host}. Installed models: ${names.join(", ") || "(none)"}`);
+  console.log(`Ollama is up at ${sanitizeForLog(host)}. Installed models: ${sanitizeForLog(names.join(", ") || "(none)")}`);
   if (!names.some((n) => n === model || n.startsWith(`${model}:`))) {
-    console.log(`Model ${model} is not installed yet. Run: ollama pull ${model}`);
+    console.log(`Model ${sanitizeForLog(model)} is not installed yet. Run: ollama pull ${sanitizeForLog(model)}`);
     process.exit(2);
   }
 } catch (err) {
-  console.log(`Ollama is not reachable at ${host} (${err.message}).`);
+  console.log(`Ollama is not reachable at ${sanitizeForLog(host)} (${sanitizeForLog(err.message)}).`);
   console.log("Install Ollama, start it, then pull the model:");
-  console.log(`  ollama pull ${model}`);
+  console.log(`  ollama pull ${sanitizeForLog(model)}`);
   console.log("Then re-run: node scripts/model-smoke.mjs");
   process.exit(1);
 }
@@ -52,10 +72,10 @@ const res = await fetch(`${host}/v1/chat/completions`, {
   signal: AbortSignal.timeout(120000),
 });
 if (!res.ok) {
-  console.log(`Chat completion failed: HTTP ${res.status} ${await res.text()}`);
+  console.log(`Chat completion failed: HTTP ${sanitizeForLog(res.status)} ${sanitizeForLog(await res.text())}`);
   process.exit(3);
 }
 const body = await res.json();
 const reply = body.choices?.[0]?.message?.content?.trim() ?? "(empty)";
-console.log(`Model ${model} replied "${reply}" in ${Date.now() - started} ms.`);
-console.log("Free local model route works. Omega config: OMEGA_MODEL=ollama:" + model);
+console.log(`Model ${sanitizeForLog(model)} replied "${sanitizeForLog(reply)}" in ${Date.now() - started} ms.`);
+console.log("Free local model route works. Omega config: OMEGA_MODEL=ollama:" + sanitizeForLog(model));
