@@ -49,3 +49,38 @@ Branch: `feat/morning-report-generator` (from `feat/morning-report`). Built with
 ## Out of scope for v1
 
 HTML output, wiring into the Omega crew, and the real run log. The real log comes after the schema is agreed with Ankit.
+
+---
+
+# Implementation plan: deterministic verdict gatekeeper (slice 2)
+
+Branch: `feat/gatekeeper` (from `feat/morning-report-generator` `41af0e3`). Built with **Tirion** (NIM `qwen/qwen4-35b-a3b`, fallback `nvidia/nemotron-3-ultra-550b-a55b`). Planned 19 Dec 2026 ~19:55 IST, before any code.
+
+Why: this is the core of ClaimCheck. The verdict must come from fixed rules, never from an LLM. **A false CLAIMABLE is the costly error**, so any doubt becomes ABSTAIN.
+
+## Files and functions
+
+1. `src/gatekeeper/types.ts`
+   - `Evidence`: `issue` (repo, number, url, state `open|closed`, assignees[], labels[]), `claimComments[]` (author, url, createdAt), `linkedPrs[]` (number, url, state `open|closed|merged`, fixesIssue bool), `prSearch` { open[], merged[] } (keyword search hits that reference the issue), `duplicates[]` (issue number, url, hasFix bool, fixState `open_pr|merged|none`), `recentCommits[]` (sha, url, mentionsIssue bool), `maintainerDecision` (`none|wontfix|accepted|unclear`, url?), `checks` (record of check name → `ok|failed|skipped`), `rateLimited` bool, `fetchErrors[]`.
+   - `Verdict` = `CLAIMABLE|TAKEN|ABSTAIN`; `VerdictResult` { verdict, reasons: string[], evidenceLinks: string[] }.
+   - `REQUIRED_CHECKS` constant: `issue_state, comments, linked_prs, pr_search, duplicates, recent_commits, maintainer_decision`.
+2. `src/gatekeeper/decide.ts` — `decideVerdict(e: Evidence): VerdictResult`, pure, no network, no LLM, deterministic order:
+   1. **ABSTAIN (incomplete)**: `rateLimited` → `github_rate_limited`; any fetch error → `incomplete_evidence`; any required check not `ok` → `incomplete_evidence`; maintainer decision `unclear` → `maintainer_intent_unclear`.
+   2. **ABSTAIN (conflict)**: issue closed but no merged fix / no wontfix → `conflicting_evidence`; linked PR says merged but issue still open with no later activity is NOT a conflict (it maps to TAKEN `fixing_pr_merged_unlinked`); open+merged signals that disagree on the same PR → `conflicting_signals`.
+   3. **TAKEN** (collect every matching reason): assignee → `assigned`; claim comment → `claimed_in_comment`; open linked/search PR → `open_fixing_pr`; merged linked/search PR or commit mentioning the issue → `fixing_pr_merged_unlinked`; duplicate with open PR → `duplicate_of_issue_<n>_with_open_pr`; duplicate with merged fix or plain duplicate → `duplicate_of_issue_<n>`; maintainer `wontfix` or label `wontfix` → `maintainer_decided_wontfix`; issue closed (with fix/wontfix) → `issue_closed`.
+   4. **CLAIMABLE** only if none of the above: reasons `no_assignee, no_claim, no_fixing_pr, no_duplicate`.
+   - ABSTAIN beats TAKEN (missing evidence could hide anything; but if a hard TAKEN signal like an assignee is present together with rate-limit, verdict stays ABSTAIN with both reasons listed — the human decides).
+   - `evidenceLinks`: issue url + every url that supported a reason, deduplicated, stable order.
+3. `src/gatekeeper/index.ts` — re-exports.
+4. Reason codes must match the report's plain-words table in `src/report/build.ts`; add any new code (`issue_closed`) to that table.
+
+## Eval set and tests
+
+- `tests/fixtures/eval-issues.json`: ~15 hand-labelled cases `{ id, note, evidence, expected }`, including tricky ones: claim comment only; assignee but rate-limited (ABSTAIN); merged PR not linked; duplicate whose original has an open PR; closed issue with no fix (conflict); wontfix label without decision; one required check skipped; fetch error; maintainer unclear; clean CLAIMABLE ×3; commit mentioning issue; open PR found only by keyword search.
+- `tests/gatekeeper.test.ts` (Vitest): one test per rule; determinism (same input → same output); evidence links include issue url; **eval test: every case matches expected, and false CLAIMABLE count = 0** (asserted separately and printed).
+
+## Acceptance (Jarvis verifies, not only Tirion)
+
+- `npm run typecheck` and `npx vitest run` pass (old 23 report tests still pass).
+- Manual review: no path returns CLAIMABLE when any check is missing/failed; ABSTAIN beats TAKEN; no network/LLM imports; no new dependencies.
+- Out of scope: real GitHub fetching (evidence collector = next slice), Omega wiring, LLM summary.
