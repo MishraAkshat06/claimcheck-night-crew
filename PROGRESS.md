@@ -27,6 +27,18 @@ A running log of progress, changes, and important facts. All times are IST. **Th
 - Known small gaps (v1): issues are sorted as text (so `#99` would come after `#101`); evidence URLs containing `)` are not escaped; output is markdown only; it is not wired into the Omega crew yet; the input is the SAMPLE log until the real schema is agreed with Ankit.
 - Nothing pushed. No PR. Ankit's repo and Drive untouched.
 
+## Slice 2: deterministic verdict gatekeeper (branch `feat/gatekeeper`)
+
+- **19 Dec, ~19:52**: Branch created from `feat/morning-report-generator` (`41af0e3`). Plan written first: new section in `docs/IMPLEMENTATION_PLAN.md`, committed alone (`83d9135`) before any code.
+- **19 Dec, 19:53–~20:05**: Tirion run 1 on Qwen4 read the files, then hung on a provider stream reconnect for ~10 min with no files written. Jarvis stopped it (log `evidence/tirion/gatekeeper-run1.log`). NIM itself answered fine in a direct test, so this was a stuck stream, not an outage.
+- **19 Dec, 20:06–20:12**: Tirion run 2 on fallback **Nemotron 3 Ultra** (session `sess_7ccccc5011021ae6`, 5m48s, 490,358 in / 13,390 out tokens) built `src/gatekeeper/types.ts`, `decide.ts`, `index.ts`, `tests/fixtures/eval-issues.json` (15 hand-labelled cases), `tests/gatekeeper.test.ts`, and added `issue_closed` to the report's plain-words table. Commit `aeb5aca`.
+- **19 Dec, ~20:12**: Jarvis's review found 3 problems: `incomplete_evidence` could appear twice; malformed evidence would throw (a crash in the 6h run) instead of ABSTAIN; ABSTAIN reasons (maintainer unclear, conflicting PR) added no evidence links.
+- **19 Dec, 20:12–20:18**: Tirion fix run (Nemotron 3 Ultra, session `sess_f88418800a45ad4d`, 5m37s, 711,388 in / 13,357 out tokens) fixed all 3 with tests. Commit `8235d5a`.
+- **19 Dec, ~20:19**: Jarvis verified: `npx tsc --noEmit` pass; `npx vitest run` **88/88 pass** (65 gatekeeper + 23 report). **Eval: 15/15 cases match the label, 0 false CLAIMABLE.**
+- Rules (no LLM, no network): rate limit / fetch error / any required check not ok / maintainer unclear / closed-without-fix / same PR open+merged → **ABSTAIN**; assignee / claim comment / open fixing PR / merged fix or commit / duplicate / wontfix / closed → **TAKEN**; **CLAIMABLE only when every check passed and nothing above fired**. ABSTAIN beats TAKEN.
+- Known gaps: PR keyword-search hits are stored as numbers only, so they add no evidence link; the eval set is hand-made (15 cases), not real GitHub data; there is no real evidence collector yet (next slice); not wired into Omega.
+- Nothing pushed by this slice. No PR.
+
 ## Open blockers
 
 - **Ankit's SonarQube gate is NONE.** It needs a scan on real code (UI retrigger, or GitHub Actions with `SONAR_TOKEN` in Secrets). Only Ankit's account can do this.
