@@ -43,6 +43,7 @@ const REASON_PLAIN: Record<string, string> = {
   github_rate_limited: "GitHub's API rate limit was hit",
   conflicting_evidence: "The evidence contradicts itself",
   incomplete_evidence: "The evidence is incomplete",
+  issue_closed: "The issue is already closed",
 };
 
 function plainReason(code: string): string {
